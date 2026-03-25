@@ -1,0 +1,257 @@
+<Window x:Class="AgoraVideoCall.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="AgoraVideoCall – Videó Csevegés"
+        Height="720" Width="1100"
+        MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing"
+        Background="{StaticResource PrimaryBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <!-- Top bar -->
+            <RowDefinition Height="56"/>
+            <!-- Main content -->
+            <RowDefinition Height="*"/>
+            <!-- Bottom controls -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ══════════════════════════ TOP BAR ══════════════════════════ -->
+        <Border Grid.Row="0"
+                Background="{StaticResource SecondaryBrush}"
+                BorderBrush="#0D2137"
+                BorderThickness="0,0,0,1">
+            <Grid Margin="16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- App title -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🎥  AgoraVideoCall"
+                               Foreground="{StaticResource TextBrush}"
+                               FontSize="18" FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Status + participant count -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal"
+                            VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <TextBlock Text="Állapot: "
+                               Foreground="{StaticResource SubtextBrush}"
+                               FontSize="12" VerticalAlignment="Center"/>
+
+                    <Border CornerRadius="10" Padding="10,3" Margin="4,0">
+                        <Border.Background>
+                            <SolidColorBrush Color="#1E2A45"/>
+                        </Border.Background>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Margin="0,0,6,0"
+                                     VerticalAlignment="Center">
+                                <Ellipse.Fill>
+                                    <SolidColorBrush x:Name="StatusIndicatorBrush"
+                                                     Color="#F44336"/>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <TextBlock Text="{Binding StatusMessage}"
+                                       Foreground="{StaticResource TextBrush}"
+                                       FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border CornerRadius="10" Padding="10,3" Margin="4,0"
+                            Background="#1E2A45">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="👥 " FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ParticipantCount}"
+                                       Foreground="{StaticResource TextBrush}"
+                                       FontSize="12" FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text=" résztvevő"
+                                       Foreground="{StaticResource SubtextBrush}"
+                                       FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ══════════════════════════ MAIN CONTENT ══════════════════════════ -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <!-- Left panel: settings + local video -->
+                <ColumnDefinition Width="280"/>
+                <!-- Right panel: remote videos -->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ─────────────────────── LEFT PANEL ─────────────────────── -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource SecondaryBrush}"
+                    BorderBrush="#0D2137"
+                    BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+
+                        <!-- Connection settings -->
+                        <TextBlock Text="Csatlakozás" Style="{StaticResource SectionHeaderStyle}"/>
+
+                        <TextBlock Text="Agora App ID" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox Text="{Binding AppId, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputStyle}"
+                                 Margin="0,0,0,12"
+                                 ToolTip="Az Agora Console-ból másolt App ID"/>
+
+                        <TextBlock Text="Csatorna neve" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox Text="{Binding ChannelName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputStyle}"
+                                 Margin="0,0,0,12"
+                                 ToolTip="A csatorna neve, amihez csatlakozni szeretnél"/>
+
+                        <TextBlock Text="Felhasználó neve" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputStyle}"
+                                 Margin="0,0,0,16"
+                                 ToolTip="Saját megjelenített neved (opcionális)"/>
+
+                        <Button Content="Csatlakozás"
+                                Command="{Binding JoinCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="38"
+                                Margin="0,0,0,8"/>
+
+                        <Button Content="Kilépés"
+                                Command="{Binding LeaveCommand}"
+                                Style="{StaticResource DangerButtonStyle}"
+                                Height="38"
+                                Margin="0,0,0,24"/>
+
+                        <Rectangle Height="1" Fill="#1E2A45" Margin="0,0,0,16"/>
+
+                        <!-- Local video preview -->
+                        <TextBlock Text="Helyi kamera előnézet"
+                                   Style="{StaticResource SectionHeaderStyle}"/>
+
+                        <!-- VideoHwndHost is inserted here by code-behind -->
+                        <Border x:Name="LocalVideoBorder"
+                                Height="160"
+                                CornerRadius="8"
+                                Background="#0D1625"
+                                ClipToBounds="True"
+                                Margin="0,0,0,4"/>
+
+                        <TextBlock x:Name="LocalVideoPlaceholder"
+                                   Text="📷  Csatlakozás után elérhető"
+                                   Foreground="{StaticResource SubtextBrush}"
+                                   HorizontalAlignment="Center"
+                                   FontSize="11"
+                                   Margin="0,0,0,16"/>
+
+                        <Rectangle Height="1" Fill="#1E2A45" Margin="0,0,0,16"/>
+
+                        <!-- Help text -->
+                        <TextBlock Text="Súgó" Style="{StaticResource SectionHeaderStyle}"/>
+                        <TextBlock TextWrapping="Wrap"
+                                   Foreground="{StaticResource SubtextBrush}"
+                                   FontSize="11"
+                                   LineHeight="18">
+                            <Run Text="1. Másold be az Agora App ID-t."/>
+                            <LineBreak/>
+                            <Run Text="2. Adj meg csatorna nevet."/>
+                            <LineBreak/>
+                            <Run Text="3. Kattints a Csatlakozás gombra."/>
+                            <LineBreak/>
+                            <Run Text="4. Hívj meg más résztvevőket"/>
+                            <LineBreak/>
+                            <Run Text="   ugyanazzal a csatorna névvel."/>
+                        </TextBlock>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- ─────────────────────── RIGHT PANEL ─────────────────────── -->
+            <Grid Grid.Column="1" Background="{StaticResource PrimaryBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="Résztvevők videói"
+                           Style="{StaticResource SectionHeaderStyle}"
+                           Margin="16,12,0,8"/>
+
+                <!-- Remote video panels (populated from code-behind) -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <WrapPanel x:Name="RemoteVideoPanel" Margin="8"/>
+                </ScrollViewer>
+
+                <!-- Empty state placeholder -->
+                <Grid Grid.Row="1"
+                      x:Name="EmptyStatePlaceholder">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="📹"
+                                   FontSize="64"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,16"
+                                   Opacity="0.3"/>
+                        <TextBlock Text="Csatlakozz egy csatornához a videóhívás indításához"
+                                   Foreground="{StaticResource SubtextBrush}"
+                                   FontSize="14"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="300"
+                                   Opacity="0.6"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ══════════════════════════ BOTTOM CONTROLS ══════════════════════════ -->
+        <Border Grid.Row="2"
+                Background="{StaticResource SecondaryBrush}"
+                BorderBrush="#0D2137"
+                BorderThickness="0,1,0,0"
+                Padding="16,12">
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center">
+
+                <!-- Microphone toggle -->
+                <ToggleButton Width="150" Height="38" Margin="8,0"
+                              IsChecked="{Binding IsMuted}"
+                              Command="{Binding ToggleMuteCommand}"
+                              IsEnabled="{Binding IsConnected}"
+                              Style="{StaticResource ToggleButtonStyle}"
+                              ToolTip="Mikrofon némítás/visszaállítás">
+                    <TextBlock>
+                        <Run Text="🎤  "/>
+                        <Run Text="Mikrofon"/>
+                    </TextBlock>
+                </ToggleButton>
+
+                <!-- Camera toggle -->
+                <ToggleButton Width="150" Height="38" Margin="8,0"
+                              IsChecked="{Binding IsCameraOff}"
+                              Command="{Binding ToggleCameraCommand}"
+                              IsEnabled="{Binding IsConnected}"
+                              Style="{StaticResource ToggleButtonStyle}"
+                              ToolTip="Kamera be/kikapcsolás">
+                    <TextBlock>
+                        <Run Text="📷  "/>
+                        <Run Text="Kamera"/>
+                    </TextBlock>
+                </ToggleButton>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
